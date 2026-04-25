@@ -1,0 +1,1 @@
+# spotify-widgy-api
