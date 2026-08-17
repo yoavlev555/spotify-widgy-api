@@ -11,7 +11,8 @@ export default async function handler(req, res) {
       client_id: clientId,
       scope: "user-read-playback-state user-modify-playback-state user-library-read user-library-modify",
       redirect_uri: redirectUri,
-      state
+      state,
+      show_dialog: "true"
     });
 
     res.statusCode = 302;
