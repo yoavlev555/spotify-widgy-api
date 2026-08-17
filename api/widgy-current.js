@@ -35,6 +35,7 @@ export default async function handler(req, res) {
       progress_percent: progressPercent,
       album_image_url: track?.album_image_url || "",
       spotify_url: track?.spotify_url || "",
+      is_favorite: Boolean(track?.is_favorite),
       device_name: playback.device?.name || "",
       device_type: playback.device?.type || "",
       updated_at: new Date().toISOString()
