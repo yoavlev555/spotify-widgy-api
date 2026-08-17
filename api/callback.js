@@ -79,6 +79,7 @@ export default async function handler(req, res) {
   </head>
   <body>
     <h1>Spotify login worked</h1>
+    <p>Granted scopes: <code>${escapeHtml(data.scope || "(none returned)")}</code></p>
     <p>Copy this refresh token into Vercel as <code>SPOTIFY_REFRESH_TOKEN</code>.</p>
     <pre>${escapeHtml(refreshToken)}</pre>
     <p>After adding it, redeploy/restart the Vercel project. Then test <code>/api/widgy-current</code> and <code>/api/widgy-control?action=playpause</code>.</p>
