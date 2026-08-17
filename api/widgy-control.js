@@ -5,7 +5,8 @@ import {
   handleCors,
   sendJson,
   sleep,
-  invalidatePlaybackCache
+  invalidatePlaybackCache,
+  setTrackSaved
 } from "../lib/spotify.js";
 
 function normalizeAction(action) {
@@ -16,6 +17,9 @@ function normalizeAction(action) {
   if (["playpause", "toggle", "toggle-playback"].includes(value)) return "playpause";
   if (value === "play") return "play";
   if (value === "pause") return "pause";
+  if (["like", "favorite", "save"].includes(value)) return "like";
+  if (["unlike", "unfavorite", "unsave", "remove-favorite"].includes(value)) return "unlike";
+  if (["togglelike", "toggle-like", "togglefavorite", "toggle-favorite"].includes(value)) return "togglelike";
 
   return null;
 }
@@ -70,12 +74,37 @@ export default async function handler(req, res) {
     if (!action) {
       sendJson(res, 400, {
         ok: false,
-        error: "Missing or invalid action. Use action=next, previous, playpause, play, or pause."
+        error: "Missing or invalid action. Use action=next, previous, playpause, play, pause, like, unlike, or togglelike."
       });
       return;
     }
 
     const accessToken = await getSpotifyAccessToken();
+
+    if (action === "like" || action === "unlike" || action === "togglelike") {
+      const playback = await getCurrentPlayback(accessToken);
+      const trackId = playback.track?.id;
+
+      if (!trackId) {
+        sendJson(res, 409, { ok: false, error: "No active track to like/unlike." });
+        return;
+      }
+
+      const saved = action === "togglelike" ? !playback.track.is_favorite : action === "like";
+
+      await setTrackSaved(accessToken, trackId, saved);
+      invalidatePlaybackCache();
+
+      sendJson(res, 200, {
+        ok: true,
+        requested_action: action,
+        action: saved ? "like" : "unlike",
+        is_favorite: saved,
+        message: `Spotify track ${saved ? "liked" : "unliked"}.`
+      });
+      return;
+    }
+
     let finalAction = action;
 
     if (action === "playpause") {

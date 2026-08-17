@@ -9,7 +9,7 @@ export default async function handler(req, res) {
     const params = new URLSearchParams({
       response_type: "code",
       client_id: clientId,
-      scope: "user-read-playback-state user-modify-playback-state user-library-read",
+      scope: "user-read-playback-state user-modify-playback-state user-library-read user-library-modify",
       redirect_uri: redirectUri,
       state
     });
