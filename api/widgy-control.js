@@ -67,20 +67,6 @@ export default async function handler(req, res) {
       return;
     }
 
-// Keyless only for widget actions; everything else still needs the secret
-const KEYLESS = ["playpause", "next", "previous", "togglelike"];
-if (!KEYLESS.includes(action)) assertWidgetSecret(req);
-
-// Simple rate limit: 30 calls a minute
-const hits = (globalThis.__widgetHits ??= []);
-const now = Date.now();
-while (hits.length && hits[0] < now - 60000) hits.shift();
-if (hits.length >= 30) {
-  sendJson(res, 429, { ok: false, error: "Too many requests" });
-  return;
-}
-hits.push(now);
-
     const action = normalizeAction(req.query?.action || req.body?.action);
 
     if (!action) {
@@ -90,6 +76,20 @@ hits.push(now);
       });
       return;
     }
+
+    // Keyless only for widget actions; everything else still needs the secret
+    const KEYLESS = ["playpause", "next", "previous", "togglelike"];
+    if (!KEYLESS.includes(action)) assertWidgetSecret(req);
+
+    // Simple rate limit: 30 calls a minute
+    const hits = (globalThis.__widgetHits ??= []);
+    const now = Date.now();
+    while (hits.length && hits[0] < now - 60000) hits.shift();
+    if (hits.length >= 30) {
+      sendJson(res, 429, { ok: false, error: "Too many requests" });
+      return;
+    }
+    hits.push(now);
 
     const accessToken = await getSpotifyAccessToken();
 
