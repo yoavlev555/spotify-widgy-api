@@ -9,7 +9,6 @@ export default async function handler(req, res) {
       return;
     }
 
-    assertWidgetSecret(req);
 
     const accessToken = await getSpotifyAccessToken();
     const playback = await getCurrentPlaybackCached(accessToken);
